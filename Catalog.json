@@ -1,0 +1,4 @@
+[
+  { "id": "book-1", "title": "Sample Book One", "author": "Author Name", "price": 2000, "description": "Replace with your real book.", "file": "sample-book-1.txt" },
+  { "id": "book-2", "title": "Sample Book Two", "author": "Author Name", "price": 3500, "description": "Replace with your real book.", "file": "sample-book-2.txt" }
+]
