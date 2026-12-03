@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zumah Store</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Zumah Store</h1><p class="sub">Digital books, delivered right after payment.</p></header>
+<main>
+  <label for="email">Your email (for your receipt and download link)</label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+  <p id="msg" role="alert"></p>
+  <div id="books"></div>
+</main>
+<script>
+const msg = document.getElementById('msg');
+fetch('/api/books').then(r => r.json()).then(books => {
+  const box = document.getElementById('books');
+  books.forEach(b => {
+    const d = document.createElement('div'); d.className = 'book';
+    const h = document.createElement('h2'); h.textContent = b.title;
+    const a = document.createElement('p'); a.textContent = 'by ' + b.author;
+    const p = document.createElement('p'); p.textContent = b.description;
+    const btn = document.createElement('button');
+    btn.textContent = `Buy for ${b.currency} ${b.price.toLocaleString()}`;
+    btn.onclick = async () => {
+      msg.textContent = '';
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/checkout/initialize', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bookId: b.id, email: document.getElementById('email').value.trim() })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error);
+        location.href = data.authorization_url;
+      } catch (e) { msg.textContent = e.message || 'Could not start payment.'; btn.disabled = false; }
+    };
+    d.append(h, a, p, btn); box.append(d);
+  });
+});
+</script></body></html>
