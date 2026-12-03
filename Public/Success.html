@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your order – Zumah Store</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Zumah Store</h1></header>
+<main><p id="status" role="status">Confirming your payment…</p><div id="out"></div></main>
+<script>
+const ref = new URLSearchParams(location.search).get('reference');
+const status = document.getElementById('status');
+let tries = 0;
+async function check() {
+  if (!ref) { status.textContent = 'No order found. Return to the store.'; return; }
+  try {
+    const r = await fetch('/api/checkout/verify?reference=' + encodeURIComponent(ref));
+    const d = await r.json();
+    if (d.paid) {
+      status.textContent = `Payment confirmed. Your copy of “${d.title}” is ready.`;
+      const a = document.createElement('a'); a.className = 'btn'; a.href = d.downloadUrl; a.textContent = 'Download book';
+      document.getElementById('out').append(a);
+      return;
+    }
+  } catch (e) {}
+  if (++tries < 6) { setTimeout(check, 3000); }
+  else status.textContent = 'We could not confirm payment yet. If you were charged, check your email shortly or contact us with your reference: ' + ref;
+}
+check();
+</script></body></html>
